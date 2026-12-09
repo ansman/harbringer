@@ -8,9 +8,14 @@ internal class RealRequestScrubber(
     private val scrubQueryParameter: (name: String, value: String?) -> Pair<String, String?>?,
     private val scrubHeader: (Harbringer.Header) -> Harbringer.Header?,
     private val scrubBodyParameter: (Harbringer.Request.Body.Param) -> Harbringer.Request.Body.Param?,
+    private val onlyIf: (Harbringer.Request) -> Boolean,
 ) : RequestScrubber {
 
     override fun scrub(request: Harbringer.Request): Harbringer.Request? {
+        if (!onlyIf(request)) {
+            return request
+        }
+
         var url = scrubUrl(request.url)
             ?: return null
 

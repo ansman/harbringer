@@ -140,7 +140,7 @@ private class HarbringerInterceptor(
                             record = pendingRequest.requestBody
                         )
                     })
-                    .addTag<Harbringer.PendingRequest>(pendingRequest)
+                    .tag(Harbringer.PendingRequest::class.java, pendingRequest)
                     .build()
             )
         } catch (e: Exception) {
@@ -152,7 +152,7 @@ private class HarbringerInterceptor(
         }
 
         val responseBody = response.body
-        return if (responseBody?.contentLength()?.equals(0L) == false) {
+        return if (responseBody.contentLength() != 0L) {
             response.newBuilder()
                 .body(
                     RecordingResponseBody(
@@ -170,14 +170,14 @@ private class HarbringerInterceptor(
     }
 
     private fun onComplete(response: Response, metadata: RequestMetadata?) {
-        val pendingRequest = response.request.tagOf<Harbringer.PendingRequest>()!!
+        val pendingRequest = response.request.tag(Harbringer.PendingRequest::class.java)!!
         pendingRequest.onComplete(
             response = Harbringer.Response(
                 code = response.code,
                 message = response.message,
                 protocol = response.protocol.toString(),
                 headers = response.headers.toRequestLoggerHeaders(),
-                body = response.body?.run {
+                body = response.body.run {
                     Harbringer.Response.Body(
                         byteCount = contentLength(),
                         contentType = contentType()?.toString(),
@@ -190,12 +190,9 @@ private class HarbringerInterceptor(
 
 
     companion object {
-        private inline fun <reified T> Request.Builder.addTag(tag: T) = tag(T::class.java, tag)
-        private inline fun <reified T> Request.tagOf() = tag(T::class.java)
-
         private fun Headers.toRequestLoggerHeaders(): Harbringer.Headers =
             Harbringer.Headers(
-                values = map { (k, v) -> Harbringer.Header(k, v) }
+                values = map { header -> Harbringer.Header(header.first, header.second) }
             )
 
         private fun Request.toRequestLoggerRequest(
@@ -292,7 +289,7 @@ private class HarbringerInterceptor(
                 private set
             val end: TimeSource.Monotonic.ValueTimeMark?
                 get() = start?.let { s -> duration?.let { d -> s + d } }
-            private var _duration = Duration.Companion.INFINITE
+            private var _duration = Duration.INFINITE
 
             val duration: Duration?
                 get() = _duration.takeIf { it.isFinite() }
@@ -305,7 +302,7 @@ private class HarbringerInterceptor(
                 if (strict) {
                     checkNotNull(start) { "onEnd called without onStart" }
                 }
-                _duration = start?.elapsedNow() ?: Duration.Companion.INFINITE
+                _duration = start?.elapsedNow() ?: Duration.INFINITE
                 start = null
             }
         }
@@ -368,7 +365,7 @@ private class HarbringerInterceptor(
         override fun contentType(): MediaType? = delegate.contentType()
         override fun source(): BufferedSource = source
 
-        private inner class RecordingSource() : AtomicBoolean(false), Source {
+        private inner class RecordingSource : AtomicBoolean(false), Source {
             private val record: BufferedSink = pendingRequest.responseBody
             private val delegate = this@RecordingResponseBody.delegate.source()
 

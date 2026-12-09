@@ -18,8 +18,7 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * The requests are stored in a [se.ansman.harbringer.storage.HarbringerStorage] and can be persisted across sessions.
  *
- * You can export the logged requests to a HAR archive using [exportHarArchive], which can then be imported into tool
- * for analysis.
+ * Use [exportTo] to save logged requests as a HAR archive for analysis in other tools.
  *
  * This class is thread safe and can be used from multiple threads.
  * Unless otherwise noted, all methods and properties can perform I/O and should not be called from a UI thread.

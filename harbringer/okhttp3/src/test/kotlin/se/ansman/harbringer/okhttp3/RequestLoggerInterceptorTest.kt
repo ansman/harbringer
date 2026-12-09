@@ -23,12 +23,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import se.ansman.harbringer.Harbringer
 import se.ansman.harbringer.storage.InMemoryHarbringerStorage
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration.Companion.days
-import kotlin.time.ExperimentalTime
 
 
-@OptIn(ExperimentalAtomicApi::class, ExperimentalTime::class)
 class RequestLoggerInterceptorTest {
     private val storage = InMemoryHarbringerStorage()
     private val harbringer = Harbringer(

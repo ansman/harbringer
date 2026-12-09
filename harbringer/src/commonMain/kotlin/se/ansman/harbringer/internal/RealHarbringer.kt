@@ -142,7 +142,7 @@ internal class RealHarbringer(
     override fun addListener(listener: Listener) {
         listenersLock.withLock {
             if (listener !in listeners) {
-                listeners = listeners + listener
+                listeners += listener
             }
         }
     }

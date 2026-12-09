@@ -18,11 +18,9 @@ dependencies {
 Snapshots are published on every commit to [Sonatype's snapshot repository](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/se/ansman/harbringer). 
 To use a snapshot, add the snapshot repository:
 ```kotlin
-buildscripts {
-    repositories {
-        ...
-        maven("https://central.sonatype.com/repository/maven-snapshots/")
-    }
+repositories {
+    mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/")
 }
 
 dependencies {

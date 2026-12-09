@@ -1,9 +1,7 @@
-import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.SourcesJar
-import org.gradle.accessors.dm.LibrariesForLibs
 
 plugins {
     id("library")
@@ -47,7 +45,7 @@ mavenPublishing {
             .splitToSequence(":")
             .joinToString(" ") { it.replaceFirstChar(Char::uppercaseChar) }
 
-        name.set("$moduleName")
+        name.set(moduleName)
         description.set("HTTP Request logger and exporter")
         url.set(repo())
         licenses {
@@ -79,6 +77,7 @@ if (signArtifacts) {
 }
 
 tasks.register("publishSnapshot") {
+    description = "Publishes snapshot artifacts to Maven Central."
     if (providers.gradleProperty("version").get().endsWith("-SNAPSHOT")) {
         dependsOn("publishAllPublicationsToMavenCentralRepository")
     }
