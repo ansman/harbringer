@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.plugin.serialization)
 }
 
-val generateRequestLoggerMetadata by tasks.registering {
+val generateRequestLoggerMetadata = tasks.register("generateRequestLoggerMetadata") {
     description = "Generates the Kotlin source file containing the Harbringer version."
     val metadataOutput = layout.buildDirectory.dir("generated/$name/kotlin")
     val version = version
