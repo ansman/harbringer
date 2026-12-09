@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 okhttp3 = "5.5.1"
 okio = "3.18.2"
 java = "22"
