@@ -2,8 +2,8 @@ import org.gradle.accessors.dm.LibrariesForLibs
 import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
@@ -26,10 +26,7 @@ afterEvaluate {
         jvmToolchain(libs.versions.java.get().toInt())
         if (this is HasConfigurableKotlinCompilerOptions<*>)  {
             compilerOptions {
-                freeCompilerArgs.addAll(
-                    "-opt-in=se.ansman.harbringer.internal.InternalRequestLoggerApi",
-                    "-Xjvm-default=all",
-                )
+                freeCompilerArgs.add("-opt-in=se.ansman.harbringer.internal.InternalRequestLoggerApi")
             }
         }
     }
@@ -37,6 +34,7 @@ afterEvaluate {
 
 tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions {
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         jvmTarget = if (name == "compileTestKotlin") JvmTarget.JVM_17 else JvmTarget.JVM_11
     }
 }

@@ -27,7 +27,7 @@ internal class JsonScrubber(
 
                 override fun flush() {}
 
-                override fun timeout(): Timeout = Timeout.Companion.NONE
+                override fun timeout(): Timeout = Timeout.NONE
 
                 override fun close() {
                     if (isClosed) {

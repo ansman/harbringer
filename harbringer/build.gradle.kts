@@ -5,6 +5,7 @@ plugins {
 }
 
 val generateRequestLoggerMetadata by tasks.registering {
+    description = "Generates the Kotlin source file containing the Harbringer version."
     val metadataOutput = layout.buildDirectory.dir("generated/$name/kotlin")
     val version = version
     inputs.property("version", version)

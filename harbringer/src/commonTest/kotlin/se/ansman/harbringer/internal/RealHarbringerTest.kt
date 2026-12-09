@@ -3,7 +3,6 @@ package se.ansman.harbringer.internal
 import assertk.assertThat
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
@@ -15,14 +14,11 @@ import se.ansman.harbringer.Harbringer.Headers
 import se.ansman.harbringer.Harbringer.Request
 import se.ansman.harbringer.scrubber.Scrubber
 import se.ansman.harbringer.storage.FileSystemHarbringerStorage
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class, ExperimentalAtomicApi::class, ExperimentalSerializationApi::class)
 class RealHarbringerTest {
     private var scrubber: Scrubber = Scrubber.noScrubbing
     private val clock = TestClock()
@@ -55,6 +51,19 @@ class RealHarbringerTest {
         },
         enabled = true,
     )
+
+    @Test
+    fun `request scrubbing can be limited to matching requests`() {
+        val request = fakeRequest()
+        val scrubber = Scrubber.request(
+            header = Scrubber.header("Example-Header"),
+            onlyIf = { it.method == "POST" },
+        )
+
+        assertThat(scrubber.scrub(request)?.headers?.get("Example-Header")).isEqualTo("******")
+        val excludedRequest = request.copy(method = "GET")
+        assertThat(scrubber.scrub(excludedRequest)).isEqualTo(excludedRequest)
+    }
 
     @Test
     fun `can export to HAR archive`() {

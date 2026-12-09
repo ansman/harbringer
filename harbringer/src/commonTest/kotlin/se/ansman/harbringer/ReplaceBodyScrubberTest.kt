@@ -24,7 +24,7 @@ class ReplaceBodyScrubberTest {
     @Test
     fun `writing is discarded`() {
         val input = scrubber.scrub(request, sink)
-        input.write("Secret")
+        input.write(Buffer().writeUtf8("Secret"))
         assertThat(sink).prop(TestSink::buffer).prop(Buffer::size).isZero()
         assertThat(sink).prop(TestSink::closeCount).isZero()
         assertThat(sink).prop(TestSink::flushCount).isZero()
@@ -64,10 +64,6 @@ class ReplaceBodyScrubberTest {
         assertThat(input).prop(Sink::timeout).isSameInstanceAs(sink.timeout())
     }
     
-    private fun Sink.write(string: String) {
-        write(Buffer().writeUtf8(string))
-    }
-
     private fun Sink.write(buffer: Buffer) {
         write(buffer, buffer.size)
         assertThat(buffer.size).isZero()

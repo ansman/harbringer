@@ -8,7 +8,6 @@ import okio.ByteString.Companion.encodeUtf8
 import okio.ForwardingSink
 import okio.Sink
 import se.ansman.harbringer.Harbringer
-import se.ansman.harbringer.scrubber.Scrubber.Companion.json
 import java.util.*
 
 /**
@@ -114,6 +113,7 @@ interface Scrubber {
             scrubQueryParameter = queryParameter,
             scrubHeader = header,
             scrubBodyParameter = bodyParameter,
+            onlyIf = onlyIf,
         )
 
         /**

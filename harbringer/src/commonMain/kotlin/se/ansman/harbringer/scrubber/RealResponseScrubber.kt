@@ -7,7 +7,7 @@ internal class RealResponseScrubber(
     private val onlyIf: (Harbringer.Request) -> Boolean,
 ) : ResponseScrubber {
 
-    override fun scrub(request: Harbringer.Request, response: Harbringer.Response): Harbringer.Response? {
+    override fun scrub(request: Harbringer.Request, response: Harbringer.Response): Harbringer.Response {
         if (!onlyIf(request) || scrubHeader == defaultScrubHeader) {
             return response
         }

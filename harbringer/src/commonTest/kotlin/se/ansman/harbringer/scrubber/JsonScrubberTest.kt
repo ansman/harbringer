@@ -129,7 +129,7 @@ class JsonScrubberTest {
             .isEqualTo("""{"secret":["******","******","******"],"secret2":[{"foo":"******"},{"bar":"baz"}]}""")
     }
 
-    private fun BodyScrubber.scrub(@Language("json") value: String): String? {
+    private fun BodyScrubber.scrub(@Language("json") value: String): String {
         val output = Buffer()
         val request = Harbringer.Request(
             method = "GET",

@@ -16,8 +16,6 @@ internal class SortedMap<K, V : Comparable<V>> {
     val values: List<V>
         get() = _values
 
-    fun isEmpty() = size == 0
-
     fun clear() {
         delegate.clear()
         _values.clear()

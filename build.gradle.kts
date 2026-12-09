@@ -1,5 +1,3 @@
-@file:Suppress("UnstableApiUsage")
-
 import ru.vyarus.gradle.plugin.python.task.BasePythonTask
 
 plugins {
@@ -87,6 +85,7 @@ tasks.check {
 
 val olderVersionsFolder = file("src/doc/dokka/")
 tasks.register<Copy>("versionCurrentDocs") {
+    description = "Archives the API documentation for the current release."
     enabled = !isSnapshotVersion
     from(tasks.dokkaGeneratePublicationHtml)
     into(olderVersionsFolder.resolve(version))
