@@ -5,6 +5,7 @@ on:
     branches:
       - 'main'
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
 
 concurrency:
@@ -30,6 +31,39 @@ jobs:
       uses: gradle/gradle-build-action@v2
       with:
         arguments: check --continue --stacktrace --scan
+
+  dependabot-auto-merge:
+    needs: checks
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_API: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+    - name: Approve and squash-merge verified Dependabot updates
+      run: |
+        # A maintainer can push additional commits to a Dependabot branch.
+        commits=$(gh api --paginate --slurp "$PR_API/commits")
+        if ! jq -e --arg head "$HEAD_SHA" '
+          add | .[-1].sha == $head and
+            all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)
+        ' <<< "$commits" > /dev/null; then
+          echo "::notice::PR changed or contains unverified or non-Dependabot commits. Skipping automation."
+          exit 0
+        fi
+
+        gh api --method POST "$PR_API/reviews" --silent -f event=APPROVE -f commit_id="$HEAD_SHA"
+        gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
 
   deploy-snapshot:
     runs-on: ubuntu-latest
